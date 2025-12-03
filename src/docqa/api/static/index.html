@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grounded Doc Q&amp;A</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header>
+    <h1>Grounded Doc Q&amp;A</h1>
+    <p class="muted">Upload PDF, DOCX, Markdown or text files. Every answer cites the file and page it came from.</p>
+  </header>
+  <main>
+    <section class="panel" aria-labelledby="docs-h">
+      <h2 id="docs-h">Documents</h2>
+      <form id="upload-form">
+        <label class="drop" for="file-input">
+          <span>Choose files or drop them here</span>
+          <input id="file-input" type="file" multiple accept=".pdf,.docx,.md,.markdown,.txt">
+        </label>
+      </form>
+      <p id="upload-status" class="muted" role="status"></p>
+      <ul id="doc-list" class="doc-list"></ul>
+    </section>
+
+    <section class="panel" aria-labelledby="ask-h">
+      <h2 id="ask-h">Ask</h2>
+      <form id="ask-form">
+        <textarea id="question" rows="3" placeholder="e.g. How many days of annual leave do new employees get?" required minlength="3"></textarea>
+        <button type="submit" id="ask-btn">Ask</button>
+      </form>
+      <div id="answer" aria-live="polite"></div>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
