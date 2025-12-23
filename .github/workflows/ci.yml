@@ -18,7 +18,7 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
-      - run: uv sync --frozen
+      - run: uv sync --frozen --extra anthropic
       - name: Lint
         run: uv run ruff check . && uv run ruff format --check .
       - name: Type check
