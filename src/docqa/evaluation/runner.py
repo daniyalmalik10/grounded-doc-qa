@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import logging
 import tempfile
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -125,6 +125,8 @@ def evaluate_answers(service: DocQAService, cases: list[Case], judge: bool) -> d
         "p95_latency_ms": latencies[int(len(latencies) * 0.95) - 1] if latencies else 0,
         "tokens_in": sum(r["input_tokens"] for r in rows),
         "tokens_out": sum(r["output_tokens"] for r in rows),
+        # Shows if a run silently fell back to the extractive answerer (e.g. on a used-up quota).
+        "answered_by": dict(Counter(r["provider"] or "refused before generation" for r in rows)),
     }
     return {"summary": summary, "cases": rows}
 
@@ -165,6 +167,7 @@ def _answers_markdown(result: dict[str, Any], header: str) -> str:
         f"| Faithfulness (LLM judge) | {faith} |",
         f"| Latency p50 / p95 | {s['p50_latency_ms']:.0f} ms / {s['p95_latency_ms']:.0f} ms |",
         f"| Tokens in / out (whole run) | {s['tokens_in']} / {s['tokens_out']} |",
+        f"| Answered by | {', '.join(f'{k}: {v}' for k, v in s['answered_by'].items())} |",
         "",
         "| Case | Type | Correct | Answer | Citations |",
         "|---|---|---|---|---|",

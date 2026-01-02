@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import httpx
 
+from docqa.gemini_http import post_with_retry
 from docqa.llm.base import LLMError, LLMResponse, LLMUnavailable
 
 
@@ -22,7 +23,7 @@ class GeminiClient:
             "generationConfig": {"responseMimeType": "application/json", "temperature": 0},
         }
         try:
-            response = self._client.post(f"{self.BASE}/models/{self.model}:generateContent", json=body)
+            response = post_with_retry(self._client, f"{self.BASE}/models/{self.model}:generateContent", body)
         except httpx.HTTPError as exc:
             raise LLMUnavailable(f"gemini: {exc}") from exc
         if response.status_code in (429, 500, 502, 503, 504):

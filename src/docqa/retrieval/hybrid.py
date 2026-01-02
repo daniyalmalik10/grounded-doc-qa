@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import OrderedDict
 from dataclasses import dataclass
 from typing import Literal
 
@@ -38,6 +39,8 @@ class HybridRetriever:
         self.bm25 = BM25Index()
         self.vectors = VectorIndex(embedder.dim)
         self.chunks: dict[str, Chunk] = {}
+        # Repeated questions (and evaluation ablations) should not pay for the same query embedding twice.
+        self._query_cache: OrderedDict[str, Vector] = OrderedDict()
 
     def __len__(self) -> int:
         return len(self.chunks)
@@ -54,6 +57,16 @@ class HybridRetriever:
             self.bm25.remove(cid)
             del self.chunks[cid]
         self.vectors.remove(ids)
+
+    def _embed_query(self, question: str) -> Vector:
+        if (cached := self._query_cache.get(question)) is not None:
+            self._query_cache.move_to_end(question)
+            return cached
+        vector: Vector = self.embedder.embed([question], "query")[0]
+        self._query_cache[question] = vector
+        if len(self._query_cache) > QUERY_CACHE_SIZE:
+            self._query_cache.popitem(last=False)
+        return vector
 
     def search(
         self,
@@ -72,7 +85,7 @@ class HybridRetriever:
         if mode in ("bm25", "hybrid"):
             rankings["bm25"] = self.bm25.search(question, self.candidates, allowed)
         if mode in ("vector", "hybrid"):
-            query_vec = self.embedder.embed([question], "query")[0]
+            query_vec = self._embed_query(question)
             rankings["vector"] = self.vectors.search(query_vec, self.candidates, allowed)
 
         signal_scores = {name: dict(ranking) for name, ranking in rankings.items()}
@@ -92,6 +105,9 @@ class HybridRetriever:
             max_bm25=max((s for _, s in rankings.get("bm25", [])), default=0.0),
             max_cosine=max((s for _, s in rankings.get("vector", [])), default=0.0),
         )
+
+
+QUERY_CACHE_SIZE = 1024
 
 
 def index_text(chunk: Chunk) -> str:
