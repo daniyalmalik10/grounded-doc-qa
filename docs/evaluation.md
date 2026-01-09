@@ -33,6 +33,12 @@ DOCQA_LLM=extractive uv run docqa eval --answers    # offline, as in CI
 ```
 Reports are written to `eval/results/` as Markdown and JSON.
 
+Answer runs are **resumable**. Each finished case is cached in
+`eval/results/<run>/answers_cache-<embedder>-<model>.jsonl`; if the provider's quota runs out or it
+is overloaded, the run stops cleanly and the next run continues. Changing the model or embedder
+starts a new cache; `--fresh` discards it. During an evaluation the extractive fallback is switched
+off, so every number comes from the model being measured.
+
 ## Limitations
 - The corpus is small (21 chunks), so Hit@5 saturates quickly; Hit@1 and MRR separate the
   retrievers better. Adding a larger public corpus is the next step.
