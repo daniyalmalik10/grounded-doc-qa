@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     # Storage
     database_url: str = "sqlite:///data/docqa.db"
     max_upload_mb: int = 25
+    # Documents to load at start-up when the store is empty (used by the public demo).
+    seed_dir: Path | None = None
 
     # Chunking (words, not model tokens: provider-independent and cheap to compute)
     chunk_words: int = Field(default=180, ge=20)

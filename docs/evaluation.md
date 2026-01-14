@@ -33,7 +33,7 @@ DOCQA_LLM=extractive uv run docqa eval --answers    # offline, as in CI
 ```
 Reports are written to `eval/results/` as Markdown and JSON.
 
-Answer runs are **resumable**. Each finished case is cached in
+Answer runs are **resumable**, and `--judge-only` grades cached answers without any embedding calls. Each finished case is cached in
 `eval/results/<run>/answers_cache-<embedder>-<model>.jsonl`; if the provider's quota runs out or it
 is overloaded, the run stops cleanly and the next run continues. Changing the model or embedder
 starts a new cache; `--fresh` discards it. During an evaluation the extractive fallback is switched

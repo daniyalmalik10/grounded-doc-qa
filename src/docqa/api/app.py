@@ -16,6 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from docqa import __version__
 from docqa.api.schemas import AnswerOut, AskIn, DocumentOut, UploadOut
 from docqa.config import Settings, get_settings
+from docqa.embeddings import EmbeddingError
 from docqa.ingestion.loaders import UnreadableDocument, UnsupportedFileType
 from docqa.llm.base import LLMError
 from docqa.service import DocQAService
@@ -38,7 +39,9 @@ def create_app(settings: Settings | None = None, service: DocQAService | None = 
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        app.state.service = service or DocQAService(settings)
+        app.state.service = svc = service or DocQAService(settings)
+        if settings.seed_dir is not None:
+            svc.seed(settings.seed_dir)
         yield
 
     app = FastAPI(
@@ -76,6 +79,11 @@ def create_app(settings: Settings | None = None, service: DocQAService | None = 
             raise HTTPException(status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, str(exc)) from exc
         except UnreadableDocument as exc:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+        except EmbeddingError as exc:
+            log.exception("embedding failed during upload")
+            raise HTTPException(
+                status.HTTP_503_SERVICE_UNAVAILABLE, "the embedding service is unavailable, try again later"
+            ) from exc
         return UploadOut(document=DocumentOut.of(result.document), duplicate=result.duplicate)
 
     @app.delete("/api/documents/{document_id}", status_code=status.HTTP_204_NO_CONTENT)

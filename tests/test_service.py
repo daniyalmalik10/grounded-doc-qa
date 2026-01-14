@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from pathlib import Path
 
 import pytest
 
@@ -78,3 +79,32 @@ def test_question_scoped_to_documents(make_service: Callable[..., DocQAService])
     other = svc.ingest("notes.md", b"# Notes\nThe office is closed on public holidays.").document
     answer = svc.ask("annual leave days", document_ids={other.id})
     assert all(h.chunk.document_id == other.id for h in answer.sources)
+
+
+def test_seed_loads_files_only_into_an_empty_store(make_service: Callable[..., DocQAService], tmp_path: Path) -> None:
+    seed = tmp_path / "seed"
+    seed.mkdir()
+    (seed / "notes.md").write_text("# Notes\nThe office closes at 18:00.")
+    (seed / "skip.exe").write_bytes(b"MZ")
+    svc = make_service()
+    svc.seed(seed)
+    svc.seed(seed)
+    assert [d.filename for d in svc.list_documents()] == ["notes.md"]
+
+
+def test_hybrid_search_survives_an_embedding_outage(make_service: Callable[..., DocQAService]) -> None:
+    from docqa.embeddings import EmbeddingError
+
+    svc = make_service()
+    svc.ingest("handbook.pdf", HANDBOOK)
+
+    def broken(texts: list[str], purpose: str = "query") -> None:
+        raise EmbeddingError("quota")
+
+    svc.retriever._query_cache.clear()
+    svc.embedder.embed = broken  # type: ignore[method-assign,assignment]
+    result = svc.retrieve("annual leave days")
+    assert result.hits
+    assert all("vector" not in h.signals for h in result.hits)
+    with pytest.raises(EmbeddingError):
+        svc.retrieve("annual leave days", mode="vector")

@@ -77,6 +77,12 @@ def quote_supported(quote: str, source_text: str, min_chars: int = 12) -> bool:
 
 
 _MARKER = re.compile(r"\[(\d+)\]")
+_GROUPED_MARKER = re.compile(r"\[(\d+(?:\s*,\s*\d+)+)\]")
+
+
+def normalise_markers(text: str) -> str:
+    """Models sometimes cite several sources as ``[1, 2]``; rewrite that as ``[1][2]``."""
+    return _GROUPED_MARKER.sub(lambda m: "".join(f"[{n.strip()}]" for n in m.group(1).split(",")), text)
 
 
 def verify(raw: _AnswerOut, sources: list[ScoredChunk]) -> tuple[str, list[Citation]]:
@@ -89,7 +95,7 @@ def verify(raw: _AnswerOut, sources: list[ScoredChunk]) -> tuple[str, list[Citat
                 valid[c.source] = Citation(marker=c.source, chunk=chunk, quote=c.quote.strip())
             else:
                 log.info("dropped citation [%d]: quote not found in source", c.source)
-    text = _MARKER.sub(lambda m: m.group(0) if int(m.group(1)) in valid else "", raw.answer)
+    text = _MARKER.sub(lambda m: m.group(0) if int(m.group(1)) in valid else "", normalise_markers(raw.answer))
     text = re.sub(r"\s+([.,;:])", r"\1", re.sub(r"[ \t]{2,}", " ", text)).strip()
     # Cite in the order markers appear in the answer.
     order = [int(m) for m in _MARKER.findall(text)]
