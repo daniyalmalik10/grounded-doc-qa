@@ -58,6 +58,8 @@ class DocQAService:
         self.embedder = embedder or build_embedder(settings)
         llm = build_llm(settings)
         extractive = ExtractiveGenerator()
+        # The word-overlap refusal gate is only needed when there is no model to judge relevance.
+        self.lexical_gate = generator is None and llm is None
         self.generator = generator or (LLMGenerator(llm, fallback=extractive) if llm else extractive)
         if reranker is None and settings.reranker == "cross-encoder":
             reranker = CrossEncoderReranker(settings.cross_encoder_model)
@@ -154,8 +156,10 @@ class DocQAService:
         result = self.retrieve(question, top_k=top_k, document_ids=document_ids)
         timings["retrieval"] = _ms_since(start)
 
-        if not result.hits or _term_coverage(question, result) < self.settings.min_relevance:
-            # Nothing in the documents is even lexically close: refuse without paying for an LLM call.
+        if not result.hits or (self.lexical_gate and _term_coverage(question, result) < self.settings.min_relevance):
+            # Offline answering only: nothing in the documents is even lexically close, so refuse.
+            # With an LLM the model decides instead; a word-overlap check wrongly refused misspelled
+            # or vague questions ("What is the Excersice for?").
             return Answer(question, NOT_FOUND, [], False, result.hits, None, timings)
 
         start = time.perf_counter()

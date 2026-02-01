@@ -139,7 +139,7 @@ Details and limitations: [docs/evaluation.md](docs/evaluation.md).
   RRF needs only ranks, so there is no weight to tune per corpus.
 - **SQL as source of truth, indexes in memory** ([ADR 0002](docs/adr/0002-in-memory-indexes-over-sqlite.md)).
   No extra services, exact search; the swap to pgvector is contained in one class.
-- **Refuse cheaply.** If the question's words are nowhere in the retrieved chunks, no LLM call is made.
+- **Let the model judge relevance.** A word-overlap refusal gate saved LLM calls but refused misspelled and vague questions, so it now runs only in offline mode; with an LLM, unanswerable questions are refused by the model (8/8 in the evaluation).
 - **Embedder is recorded per chunk.** Switching embedders without re-indexing fails at start-up
   instead of silently returning nonsense.
 
