@@ -1,0 +1,18 @@
+{
+  "summary": {
+    "answer_accuracy": 0.0,
+    "citation_precision": 0.0,
+    "false_refusal_rate": 0.0,
+    "correct_refusal_rate": 0.0,
+    "faithfulness": null,
+    "judged": 0,
+    "p50_latency_ms": 0,
+    "p95_latency_ms": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "answered_by": {},
+    "complete": "0/53",
+    "stopped": "generation stopped: all providers unavailable: ollama: [Errno 111] Connection refused"
+  },
+  "cases": []
+}

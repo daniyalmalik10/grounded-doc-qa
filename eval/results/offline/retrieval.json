@@ -3,7 +3,7 @@
     "hit@1": 0.889,
     "hit@3": 0.978,
     "hit@5": 0.978,
-    "mrr@10": 0.926,
+    "mrr@10": 0.93,
     "hit@5_by_type": {
       "distractor": 1.0,
       "factual": 1.0,
@@ -31,9 +31,9 @@
   },
   "hybrid": {
     "hit@1": 0.911,
-    "hit@3": 0.956,
+    "hit@3": 0.978,
     "hit@5": 0.978,
-    "mrr@10": 0.939,
+    "mrr@10": 0.941,
     "hit@5_by_type": {
       "distractor": 1.0,
       "factual": 1.0,
