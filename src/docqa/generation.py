@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import logging
 import re
+from collections import Counter
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -76,6 +77,39 @@ def quote_supported(quote: str, source_text: str, min_chars: int = 12) -> bool:
     return len(q) >= min(min_chars, len(_squash(source_text))) and q in _squash(source_text)
 
 
+def supporting_span(quote: str, source_text: str, min_overlap: float = 0.8) -> str | None:
+    """Return text from ``source_text`` that backs ``quote``, or None.
+
+    An exact match (ignoring case, punctuation and spacing) returns the quote itself. Smaller local
+    models often quote loosely ("you must upload" for "please upload"), so failing that, the source
+    window of the same length that shares at least ``min_overlap`` of the quote's words and all of
+    its numbers is returned. The caller shows that window, so a quote the user sees is always real
+    document text.
+    """
+    if quote_supported(quote, source_text):
+        return quote.strip()
+    q_words = _squash(quote).split()
+    if len(q_words) < 4:
+        return None
+    tokens = list(re.finditer(r"[a-z0-9]+", source_text, re.IGNORECASE))
+    norms = [t.group(0).lower() for t in tokens]
+    n = len(q_words)
+    need = Counter(q_words)
+    best_overlap, best_start = 0.0, -1
+    for start in range(max(1, len(tokens) - n + 1)):
+        overlap = sum((need & Counter(norms[start : start + n])).values()) / n
+        if overlap > best_overlap:
+            best_overlap, best_start = overlap, start
+    if best_overlap < min_overlap:
+        return None
+    window = tokens[best_start : best_start + n]
+    # A loose quote may reword, never change a figure: every number in it must be in the window.
+    in_window = {t.group(0).lower() for t in window}
+    if any(w.isdigit() and w not in in_window for w in q_words):
+        return None
+    return source_text[window[0].start() : window[-1].end()]
+
+
 _MARKER = re.compile(r"\[(\d+)\]")
 _GROUPED_MARKER = re.compile(r"\[(\d+(?:\s*,\s*\d+)+)\]")
 
@@ -91,8 +125,8 @@ def verify(raw: _AnswerOut, sources: list[ScoredChunk]) -> tuple[str, list[Citat
     for c in raw.citations:
         if 1 <= c.source <= len(sources) and c.source not in valid:
             chunk = sources[c.source - 1].chunk
-            if quote_supported(c.quote, chunk.text):
-                valid[c.source] = Citation(marker=c.source, chunk=chunk, quote=c.quote.strip())
+            if (span := supporting_span(c.quote, chunk.text)) is not None:
+                valid[c.source] = Citation(marker=c.source, chunk=chunk, quote=span)
             else:
                 log.info("dropped citation [%d]: quote not found in source", c.source)
     text = _MARKER.sub(lambda m: m.group(0) if int(m.group(1)) in valid else "", normalise_markers(raw.answer))
