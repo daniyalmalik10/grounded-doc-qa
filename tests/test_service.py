@@ -67,6 +67,7 @@ def test_off_topic_question_is_refused_without_generation(make_service: Callable
             raise AssertionError("generator must not be called")
 
     svc = make_service(generator=Exploding())
+    svc.lexical_gate = True  # as in offline mode
     svc.ingest("handbook.pdf", HANDBOOK)
     answer = svc.ask("What is the capital of Australia?")
     assert not answer.answerable
@@ -108,3 +109,28 @@ def test_hybrid_search_survives_an_embedding_outage(make_service: Callable[..., 
     assert all("vector" not in h.signals for h in result.hits)
     with pytest.raises(EmbeddingError):
         svc.retrieve("annual leave days", mode="vector")
+
+
+def test_with_an_llm_misspelled_questions_reach_the_model(settings: Settings) -> None:
+    # Regression: "What is the Excersice for?" shares no word with the document, and the
+    # word-overlap gate refused it before the model could read the passages.
+    from docqa.generation import Draft
+
+    class Recording:
+        def __init__(self) -> None:
+            self.questions: list[str] = []
+
+        def generate(self, question: str, sources: object) -> Draft:
+            self.questions.append(question)
+            return Draft("It practises regression [1].", [], True, None)
+
+    recorder = Recording()
+    svc = DocQAService(settings.model_copy(update={"llm": "ollama"}), generator=recorder)
+    svc.ingest("sheet.md", b"# Exercise 1\nIn this exercise you practise linear regression.")
+    svc.ask("What is the Excersice for?")
+    assert recorder.questions == ["What is the Excersice for?"]
+
+
+def test_lexical_gate_is_on_only_without_an_llm(settings: Settings) -> None:
+    assert DocQAService(settings).lexical_gate
+    assert not DocQAService(settings.model_copy(update={"llm": "ollama"})).lexical_gate

@@ -1,7 +1,7 @@
 import numpy as np
 
 from docqa.embeddings import HashingEmbedder, Purpose
-from docqa.retrieval.bm25 import BM25Index
+from docqa.retrieval.bm25 import BM25Index, edit_distance
 from docqa.retrieval.fusion import reciprocal_rank_fusion
 from docqa.retrieval.hybrid import HybridRetriever
 from docqa.retrieval.text import tokenize
@@ -24,6 +24,27 @@ def test_bm25_ranks_the_matching_document_first() -> None:
     for cid, text in DOCS.items():
         index.add(cid, text)
     assert index.search("how many days of annual leave", 3)[0][0] == "leave"
+
+
+def test_bm25_matches_misspelled_query_terms() -> None:
+    index = BM25Index()
+    for cid, text in DOCS.items():
+        index.add(cid, text)
+    index.add("exercise", "Bonus Exercise 1: estimate the energy used per shower.")
+    assert index.search("what is the excersice for?", 3)[0][0] == "exercise"
+    assert index.search("anual leav", 3)[0][0] == "leave"
+    # Known words and words far from anything indexed are left as they are.
+    assert index.correct("hotel") == "hotel"
+    assert index.correct("tran") == "train"
+    assert index.correct("at") == "at"
+    assert index.correct("zebra") == "zebra"
+
+
+def test_edit_distance_counts_adjacent_swaps_once() -> None:
+    assert edit_distance("leave", "leave", 2) == 0
+    assert edit_distance("laeve", "leave", 2) == 1
+    assert edit_distance("excercise", "exercise", 3) == 1
+    assert edit_distance("abcdef", "uvwxyz", 2) == 3
 
 
 def test_bm25_remove_and_filter() -> None:

@@ -18,14 +18,31 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check that the deploy secrets are set
+        id: secrets
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          missing=""
+          [ -n "$HF_TOKEN" ] || missing="$missing HF_TOKEN"
+          [ -n "$GEMINI_API_KEY" ] || missing="$missing GEMINI_API_KEY"
+          if [ -n "$missing" ]; then
+            echo "::warning::Demo not deployed: add the repository secret(s)$missing, then re-run this workflow."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Create the Space if it does not exist, and configure it
+        if: steps.secrets.outputs.ready == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           set -euo pipefail
           api=https://huggingface.co/api
           auth="Authorization: Bearer $HF_TOKEN"
-          user=$(curl -sf -H "$auth" "$api/whoami-v2" | jq -r .name)
+          user=$(curl -sf -H "$auth" "$api/whoami-v2" | jq -r .name) \
+            || { echo "::error::HF_TOKEN was rejected by Hugging Face. Create a token with write access."; exit 1; }
           echo "SPACE_ID=$user/$SPACE_NAME" >> "$GITHUB_ENV"
           echo "HF_USER=$user" >> "$GITHUB_ENV"
           code=$(curl -s -o /tmp/create.json -w '%{http_code}' -H "$auth" -H 'Content-Type: application/json' \
@@ -40,6 +57,7 @@ jobs:
           post variables '{"key":"DOCQA_MAX_UPLOAD_MB","value":"5"}'
 
       - name: Push the app to the Space
+        if: steps.secrets.outputs.ready == 'true'
         run: |
           set -euo pipefail
           mkdir /tmp/space
