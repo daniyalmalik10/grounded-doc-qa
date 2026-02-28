@@ -1,6 +1,6 @@
 # ADR 0002: In-memory BM25 and vector indexes, SQL database as source of truth
 
-**Status:** accepted, December 2026
+**Status:** accepted, December 2025
 
 ## Context
 Hybrid retrieval needs a keyword index (BM25) and a vector index. Options considered:

@@ -1,6 +1,6 @@
 # Answer evaluation
 
-Run 2026-12-10 on 53 questions (45 answerable); embedder `hashing-1024`, reranker `none`, llm `extractive`.
+Run 2026-02-28 on 53 questions (45 answerable); embedder `hashing-1024`, reranker `none`, llm `extractive`.
 
 Cases complete: 53/53.
 

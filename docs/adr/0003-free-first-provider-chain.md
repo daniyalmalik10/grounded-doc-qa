@@ -1,6 +1,6 @@
 # ADR 0003: Free-first provider chain with an offline fallback
 
-**Status:** accepted, December 2026
+**Status:** accepted, December 2025
 
 ## Context
 The project must be cheap to run as a public demo and fully testable in CI without secrets.

@@ -1,6 +1,6 @@
 # ADR 0001: Verify every citation before an answer is returned
 
-**Status:** accepted, December 2026
+**Status:** accepted, December 2025
 
 ## Context
 The point of a document Q&A tool is that people can trust an answer without re-reading the

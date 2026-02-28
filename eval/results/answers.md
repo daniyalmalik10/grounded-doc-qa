@@ -1,6 +1,6 @@
 # Answer evaluation
 
-Run 2026-12-10 on 53 questions (45 answerable); embedder `hashing-1024`, reranker `none`, llm `auto`.
+Run 2026-02-28 on 53 questions (45 answerable); embedder `hashing-1024`, reranker `none`, llm `auto`.
 
 Cases complete: 0/53. Run paused (generation stopped: all providers unavailable: ollama: [Errno 111] Connection refused); re-run to resume.
 

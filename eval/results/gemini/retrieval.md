@@ -1,6 +1,6 @@
 # Retrieval evaluation
 
-Run 2026-12-10 on 53 questions (45 answerable); embedder `gemini/gemini-embedding-001-768`, reranker `none`, llm `gemini`.
+Run 2026-02-28 on 53 questions (45 answerable); embedder `gemini/gemini-embedding-001-768`, reranker `none`, llm `gemini`.
 
 | Retriever | Hit@1 | Hit@3 | Hit@5 | MRR@10 |
 |---|---|---|---|---|
