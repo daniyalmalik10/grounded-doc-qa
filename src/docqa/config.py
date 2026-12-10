@@ -40,8 +40,9 @@ class Settings(BaseSettings):
 
     # Provider credentials and models
     gemini_api_key: SecretStr | None = Field(default=None, validation_alias="GEMINI_API_KEY")
-    gemini_model: str = "gemini-3.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
     gemini_embedding_model: str = "gemini-embedding-001"
+    judge_model: str | None = "gemini-3.5-flash"  # a stronger model than the answerer grades faithfulness
     ollama_url: str = "http://localhost:11434"
     ollama_model: str = "qwen2.5:7b"
     ollama_embedding_model: str = "nomic-embed-text"

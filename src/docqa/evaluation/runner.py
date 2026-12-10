@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import tempfile
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
@@ -17,14 +18,18 @@ from pathlib import Path
 from typing import Any
 
 from docqa.config import Settings, get_settings
-from docqa.evaluation.judge import judge_faithfulness
+from docqa.evaluation.judge import JudgeItem, judge_batch
 from docqa.evaluation.metrics import contains_all, first_relevant_rank, hit_at_k, matches, mean, reciprocal_rank
-from docqa.llm.chain import build_llm
+from docqa.generation import LLMGenerator
+from docqa.llm.base import LLMClient, LLMUnavailable
+from docqa.llm.chain import build_judge, build_llm
+from docqa.models import Answer
 from docqa.retrieval.hybrid import Mode
 from docqa.service import DocQAService
 
 log = logging.getLogger(__name__)
 KS = (1, 3, 5)
+JUDGE_BATCH = 5  # answers per judge request; keeps a full run inside a free daily quota
 
 
 @dataclass
@@ -83,32 +88,82 @@ def evaluate_retrieval(service: DocQAService, cases: list[Case]) -> dict[str, An
     return results
 
 
-def evaluate_answers(service: DocQAService, cases: list[Case], judge: bool) -> dict[str, Any]:
-    llm = build_llm(service.settings) if judge else None
-    rows: list[dict[str, Any]] = []
-    for case in cases:
-        answer = service.ask(case.question)
-        cited_ok = [any(matches(c.chunk, g) for g in case.gold) for c in answer.citations]
-        verdict = judge_faithfulness(llm, answer) if llm is not None else None
-        rows.append(
-            {
-                "id": case.id,
-                "type": case.type,
-                "answerable_gold": case.answerable,
-                "answered": answer.answerable,
-                "correct": case.answerable and answer.answerable and contains_all(answer.text, case.must_include),
-                "citation_precision": mean([1.0 if ok else 0.0 for ok in cited_ok]) if cited_ok else None,
-                "faithful": verdict.faithful if verdict else None,
-                "unsupported": verdict.unsupported if verdict else [],
-                "answer": answer.text,
-                "citations": [c.chunk.location for c in answer.citations],
-                "provider": answer.usage.provider if answer.usage else None,
-                "input_tokens": answer.usage.input_tokens if answer.usage else 0,
-                "output_tokens": answer.usage.output_tokens if answer.usage else 0,
-                "latency_ms": sum(answer.latency_ms.values()),
-            }
-        )
+def _answer_row(case: Case, answer: Answer) -> dict[str, Any]:
+    cited_ok = [any(matches(c.chunk, g) for g in case.gold) for c in answer.citations]
+    return {
+        "id": case.id,
+        "type": case.type,
+        "answerable_gold": case.answerable,
+        "answered": answer.answerable,
+        "correct": case.answerable and answer.answerable and contains_all(answer.text, case.must_include),
+        "citation_precision": mean([1.0 if ok else 0.0 for ok in cited_ok]) if cited_ok else None,
+        "faithful": None,
+        "unsupported": [],
+        "answer": answer.text,
+        "citations": [c.chunk.location for c in answer.citations],
+        # kept so the judge can run in a later session without regenerating the answer
+        "cited_passages": {str(c.marker): c.chunk.text for c in answer.citations},
+        "provider": answer.usage.provider if answer.usage else None,
+        "model": answer.usage.model if answer.usage else None,
+        "input_tokens": answer.usage.input_tokens if answer.usage else 0,
+        "output_tokens": answer.usage.output_tokens if answer.usage else 0,
+        "latency_ms": sum(answer.latency_ms.values()),
+    }
 
+
+def _load_cache(path: Path) -> dict[str, dict[str, Any]]:
+    if not path.exists():
+        return {}
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return {row["id"]: row for row in rows}
+
+
+def _save_cache(path: Path, rows: dict[str, dict[str, Any]]) -> None:
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows.values()), encoding="utf-8")
+
+
+def evaluate_answers(
+    service: DocQAService,
+    cases: list[Case],
+    *,
+    judge: LLMClient | None,
+    cache: Path | None = None,
+) -> dict[str, Any]:
+    """Generate and grade answers. Resumable: finished cases are cached, and a used-up quota
+    stops the run cleanly so the next run continues where this one stopped (free tiers allow
+    only a few requests per day)."""
+    done = _load_cache(cache) if cache else {}
+    stopped: str | None = None
+    for case in cases:
+        if case.id in done:
+            continue
+        try:
+            answer = service.ask(case.question)
+        except LLMUnavailable as exc:
+            stopped = f"generation stopped: {exc}"
+            break
+        done[case.id] = _answer_row(case, answer)
+        if cache:
+            _save_cache(cache, done)
+
+    if judge is not None and stopped is None:
+        pending = [
+            JudgeItem(row["id"], row["answer"], {int(m): t for m, t in row["cited_passages"].items()})
+            for row in done.values()
+            if row["faithful"] is None and row["cited_passages"] and row["provider"] != "extractive"
+        ]
+        for start in range(0, len(pending), JUDGE_BATCH):
+            try:
+                verdicts = judge_batch(judge, pending[start : start + JUDGE_BATCH])
+            except LLMUnavailable as exc:
+                stopped = f"judging stopped: {exc}"
+                break
+            for case_id, verdict in verdicts.items():
+                done[case_id]["faithful"], done[case_id]["unsupported"] = verdict.faithful, verdict.unsupported
+            if cache:
+                _save_cache(cache, done)
+
+    rows = [done[c.id] for c in cases if c.id in done]
     answerable = [r for r in rows if r["answerable_gold"]]
     unanswerable = [r for r in rows if not r["answerable_gold"]]
     precisions = [r["citation_precision"] for r in rows if r["citation_precision"] is not None]
@@ -128,6 +183,8 @@ def evaluate_answers(service: DocQAService, cases: list[Case], judge: bool) -> d
         # Shows if a run silently fell back to the extractive answerer (e.g. on a used-up quota).
         "answered_by": dict(Counter(r["provider"] or "refused before generation" for r in rows)),
     }
+    summary["complete"] = f"{len(rows)}/{len(cases)}"
+    summary["stopped"] = stopped
     return {"summary": summary, "cases": rows}
 
 
@@ -155,8 +212,13 @@ def _retrieval_markdown(results: dict[str, Any], header: str) -> str:
 def _answers_markdown(result: dict[str, Any], header: str) -> str:
     s = result["summary"]
     faith = f"{s['faithfulness']:.2f} ({s['judged']} judged)" if s["faithfulness"] is not None else "not judged"
+    status = f"Cases complete: {s['complete']}." + (
+        f" Run paused ({s['stopped']}); re-run to resume." if s["stopped"] else ""
+    )
     lines = [
         header,
+        "",
+        status,
         "",
         "| Metric | Value |",
         "|---|---|",
@@ -179,6 +241,10 @@ def _answers_markdown(result: dict[str, Any], header: str) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _slug(text: str) -> str:
+    return re.sub(r"[^a-z0-9.]+", "-", text.lower()).strip("-")
+
+
 def run(
     dataset: Path,
     corpus: Path,
@@ -187,6 +253,7 @@ def run(
     with_answers: bool = False,
     settings: Settings | None = None,
     min_hit_at_5: float | None = None,
+    fresh: bool = False,
 ) -> int:
     settings = settings or get_settings()
     cases = load_cases(dataset)
@@ -205,7 +272,16 @@ def run(
         print(_retrieval_markdown(retrieval, header))
 
         if with_answers:
-            answers = evaluate_answers(service, cases, judge=settings.llm != "extractive")
+            llm = build_llm(settings)
+            cache = None
+            if llm is not None:
+                # Evaluate the model itself: a silent extractive fallback would blur the numbers.
+                service.generator = LLMGenerator(llm, fallback=None)
+                # One cache per configuration, so changing the model or embedder never reuses old answers.
+                cache = out / f"answers_cache-{_slug(service.embedder.name)}-{_slug(llm.model)}.jsonl"
+                if fresh:
+                    cache.unlink(missing_ok=True)
+            answers = evaluate_answers(service, cases, judge=build_judge(settings), cache=cache)
             (out / "answers.json").write_text(json.dumps(answers, indent=2), encoding="utf-8")
             (out / "answers.md").write_text(
                 "# Answer evaluation\n\n" + _answers_markdown(answers, header), encoding="utf-8"

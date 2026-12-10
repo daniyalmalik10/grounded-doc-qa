@@ -57,3 +57,13 @@ def build_llm(settings: Settings) -> LLMClient | None:
                 clients.append(GeminiClient(gemini_key, settings.gemini_model, timeout))
             clients.append(OllamaClient(settings.ollama_url, settings.ollama_model, timeout))
             return ChainClient(clients)
+
+
+def build_judge(settings: Settings) -> LLMClient | None:
+    """The faithfulness judge. A separate model where possible: it avoids a model grading its own
+    output, and on free tiers each model has its own daily quota."""
+    if settings.llm == "extractive":
+        return None
+    if settings.judge_model and settings.gemini_api_key:
+        return GeminiClient(settings.gemini_api_key.get_secret_value(), settings.judge_model, settings.llm_timeout_s)
+    return build_llm(settings)
