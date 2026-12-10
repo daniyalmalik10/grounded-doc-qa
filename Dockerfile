@@ -15,6 +15,8 @@ FROM python:3.12-slim
 RUN useradd --create-home --uid 10001 app
 WORKDIR /app
 COPY --from=build --chown=app:app /app/.venv /app/.venv
+# Sample document the public demo loads at start-up (only used when DOCQA_SEED_DIR is set).
+COPY --chown=app:app demo /app/demo
 ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1 DOCQA_DATABASE_URL=sqlite:////data/docqa.db
 RUN mkdir /data && chown app:app /data
 VOLUME /data

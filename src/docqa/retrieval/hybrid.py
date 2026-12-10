@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import logging
 from collections import OrderedDict
 from dataclasses import dataclass
 from typing import Literal
 
-from docqa.embeddings import Embedder
+from docqa.embeddings import Embedder, EmbeddingError
 from docqa.models import Chunk, ScoredChunk
 from docqa.retrieval.bm25 import BM25Index
 from docqa.retrieval.fusion import reciprocal_rank_fusion
@@ -14,6 +15,7 @@ from docqa.retrieval.rerank import Reranker
 from docqa.retrieval.vector import Vector, VectorIndex
 
 Mode = Literal["bm25", "vector", "hybrid"]
+log = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True, slots=True)
@@ -85,8 +87,15 @@ class HybridRetriever:
         if mode in ("bm25", "hybrid"):
             rankings["bm25"] = self.bm25.search(question, self.candidates, allowed)
         if mode in ("vector", "hybrid"):
-            query_vec = self._embed_query(question)
-            rankings["vector"] = self.vectors.search(query_vec, self.candidates, allowed)
+            try:
+                query_vec = self._embed_query(question)
+                rankings["vector"] = self.vectors.search(query_vec, self.candidates, allowed)
+            except EmbeddingError:
+                if mode == "vector":
+                    raise
+                # Degrade to keyword search rather than fail the question (e.g. embedding quota used up).
+                log.warning("query embedding failed; answering with BM25 only", exc_info=True)
+                rankings.pop("vector", None)
 
         signal_scores = {name: dict(ranking) for name, ranking in rankings.items()}
         fused = reciprocal_rank_fusion(rankings, self.rrf_k) if mode == "hybrid" else rankings[mode]

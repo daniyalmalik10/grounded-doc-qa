@@ -8,6 +8,11 @@ Upload PDFs, Word files or Markdown, ask questions, and get answers that **cite 
 they came from. Every citation is checked against the source text before the answer is returned,
 and the system says "I couldn't find this" instead of guessing.
 
+![Answer with verified citations to pages 3 and 4 of the sample contract](docs/screenshot.png)
+
+**Live demo:** deployed to Hugging Face Spaces by [`deploy-space.yml`](.github/workflows/deploy-space.yml)
+on every merge to `main`, with a sample contract preloaded ([`demo/`](demo)).
+
 The interesting parts are not the chat box but what is behind it:
 
 - **Hybrid retrieval**: BM25 and vector search fused with Reciprocal Rank Fusion, with an optional
@@ -111,8 +116,12 @@ retrieval ([full report](eval/results/gemini/answers.md)):
 | Citation precision | **1.00** | 0.80 |
 | Correct refusals (unanswerable, incl. a prompt injection) | **1.00** (8/8) | 0.62 |
 | False refusals | 0.02 (1/45) | 0.07 |
-| Faithfulness (LLM judge, `gemini-3.5-flash`) | *pending* | n/a |
+| Faithfulness (LLM judge, `gemini-3-flash-preview`) | **1.00** (44/44) | n/a |
 | Tokens for the whole run | 37.9k in / 3.2k out | 0 |
+
+The one miss (`tr-07`) was a bug the evaluation found: Gemini cited two sources as `[1, 2]`, the
+citation verifier only understood `[1][2]`, dropped both citations and refused a correct answer.
+Grouped markers are now normalised (with a regression test); the report above predates the fix.
 
 The run is free: it uses Google's free tier, caches finished cases and resumes after a quota or
 overload pause (`uv run docqa eval --answers` again continues where it stopped). The faithfulness
@@ -138,7 +147,7 @@ Details and limitations: [docs/evaluation.md](docs/evaluation.md).
 
 ```bash
 uv sync                       # add --extra rerank for the cross-encoder, --extra anthropic for Claude
-uv run pytest --cov           # 66 tests, ~95% coverage, no network
+uv run pytest --cov           # 69 tests, ~95% coverage, no network
 uv run ruff check . && uv run ruff format --check . && uv run mypy
 uv run python scripts/make_corpus.py   # regenerate the evaluation corpus (deterministic)
 ```
@@ -147,7 +156,6 @@ CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs lint, `mypy --str
 coverage floor, the offline evaluation gate, and builds and smoke-tests the Docker image.
 
 ## Roadmap
-- Real-model evaluation numbers and a hosted demo
 - Streaming answers; background ingestion for large files
 - OCR for scanned PDFs
 - Tracing (Langfuse/OpenTelemetry) and per-request cost

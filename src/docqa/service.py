@@ -12,6 +12,7 @@ import threading
 import time
 import uuid
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 
@@ -110,6 +111,17 @@ class DocQAService:
             self.retriever.add(doc_chunks, vectors)
         log.info("ingested %s: %d locations, %d chunks", filename, len(pages), len(doc_chunks))
         return IngestResult(record, duplicate=False)
+
+    def seed(self, directory: Path) -> None:
+        """Ingest every supported file in ``directory`` if the store is empty (demo start-up)."""
+        if self.store.list_documents():
+            return
+        for path in sorted(directory.iterdir()):
+            if path.is_file():
+                try:
+                    self.ingest(path.name, path.read_bytes())
+                except ValueError as exc:
+                    log.warning("seed: skipped %s: %s", path.name, exc)
 
     def list_documents(self) -> list[DocumentRecord]:
         return self.store.list_documents()

@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from docqa.config import Settings, get_settings
+from docqa.embeddings import build_embedder
 from docqa.evaluation.judge import JudgeItem, judge_batch
 from docqa.evaluation.metrics import contains_all, first_relevant_rank, hit_at_k, matches, mean, reciprocal_rank
 from docqa.generation import LLMGenerator
@@ -123,7 +124,7 @@ def _save_cache(path: Path, rows: dict[str, dict[str, Any]]) -> None:
 
 
 def evaluate_answers(
-    service: DocQAService,
+    service: DocQAService | None,
     cases: list[Case],
     *,
     judge: LLMClient | None,
@@ -137,6 +138,9 @@ def evaluate_answers(
     for case in cases:
         if case.id in done:
             continue
+        if service is None:
+            stopped = "judge-only run: some cases have no cached answer yet"
+            break
         try:
             answer = service.ask(case.question)
         except LLMUnavailable as exc:
@@ -146,7 +150,7 @@ def evaluate_answers(
         if cache:
             _save_cache(cache, done)
 
-    if judge is not None and stopped is None:
+    if judge is not None and (stopped is None or service is None):
         pending = [
             JudgeItem(row["id"], row["answer"], {int(m): t for m, t in row["cited_passages"].items()})
             for row in done.values()
@@ -241,6 +245,12 @@ def _answers_markdown(result: dict[str, Any], header: str) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _write_answers(out: Path, answers: dict[str, Any], header: str) -> None:
+    (out / "answers.json").write_text(json.dumps(answers, indent=2), encoding="utf-8")
+    (out / "answers.md").write_text("# Answer evaluation\n\n" + _answers_markdown(answers, header), encoding="utf-8")
+    print(_answers_markdown(answers, header).split("\n| Case")[0])
+
+
 def _slug(text: str) -> str:
     return re.sub(r"[^a-z0-9.]+", "-", text.lower()).strip("-")
 
@@ -254,13 +264,28 @@ def run(
     settings: Settings | None = None,
     min_hit_at_5: float | None = None,
     fresh: bool = False,
+    judge_only: bool = False,
 ) -> int:
     settings = settings or get_settings()
     cases = load_cases(dataset)
     out.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now(UTC).strftime("%Y-%m-%d")
+    if judge_only:
+        # Judge cached answers without re-embedding anything (embedding quota is separate).
+        llm = build_llm(settings)
+        if llm is None:
+            raise SystemExit("--judge-only needs an LLM configuration (DOCQA_LLM is extractive)")
+        cache = out / f"answers_cache-{_slug(build_embedder(settings).name)}-{_slug(llm.model)}.jsonl"
+        if not cache.exists():
+            raise SystemExit(f"no cached answers at {cache}; run with --answers first")
+        config = f"embedder `{build_embedder(settings).name}`, reranker `{settings.reranker}`, llm `{settings.llm}`"
+        header = f"Run {stamp} on {len(cases)} questions ({sum(c.answerable for c in cases)} answerable); {config}."
+        answers = evaluate_answers(None, cases, judge=build_judge(settings), cache=cache)
+        _write_answers(out, answers, header)
+        return 0
+
     with tempfile.TemporaryDirectory() as tmp:
         service = build_service(corpus, settings, Path(tmp))
-        stamp = datetime.now(UTC).strftime("%Y-%m-%d")
         config = f"embedder `{service.embedder.name}`, reranker `{settings.reranker}`, llm `{settings.llm}`"
         header = f"Run {stamp} on {len(cases)} questions ({sum(c.answerable for c in cases)} answerable); {config}."
 
@@ -273,20 +298,16 @@ def run(
 
         if with_answers:
             llm = build_llm(settings)
-            cache = None
+            answer_cache: Path | None = None
             if llm is not None:
                 # Evaluate the model itself: a silent extractive fallback would blur the numbers.
                 service.generator = LLMGenerator(llm, fallback=None)
                 # One cache per configuration, so changing the model or embedder never reuses old answers.
-                cache = out / f"answers_cache-{_slug(service.embedder.name)}-{_slug(llm.model)}.jsonl"
+                answer_cache = out / f"answers_cache-{_slug(service.embedder.name)}-{_slug(llm.model)}.jsonl"
                 if fresh:
-                    cache.unlink(missing_ok=True)
-            answers = evaluate_answers(service, cases, judge=build_judge(settings), cache=cache)
-            (out / "answers.json").write_text(json.dumps(answers, indent=2), encoding="utf-8")
-            (out / "answers.md").write_text(
-                "# Answer evaluation\n\n" + _answers_markdown(answers, header), encoding="utf-8"
-            )
-            print(_answers_markdown(answers, header).split("\n| Case")[0])
+                    answer_cache.unlink(missing_ok=True)
+            answers = evaluate_answers(service, cases, judge=build_judge(settings), cache=answer_cache)
+            _write_answers(out, answers, header)
 
     if min_hit_at_5 is not None and retrieval["hybrid"]["hit@5"] < min_hit_at_5:
         log.error("hybrid hit@5 %.3f is below the gate %.3f", retrieval["hybrid"]["hit@5"], min_hit_at_5)

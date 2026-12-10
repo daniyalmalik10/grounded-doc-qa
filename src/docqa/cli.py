@@ -29,6 +29,7 @@ def main(argv: list[str] | None = None) -> int:
     evaluate.add_argument("--corpus", type=Path, default=Path("eval/corpus"))
     evaluate.add_argument("--out", type=Path, default=Path("eval/results"))
     evaluate.add_argument("--answers", action="store_true", help="also generate and grade answers (uses the LLM)")
+    evaluate.add_argument("--judge-only", action="store_true", help="only judge cached answers (no embedding calls)")
     evaluate.add_argument("--fresh", action="store_true", help="ignore cached answers from earlier runs")
     evaluate.add_argument("--min-hit-at-5", type=float, help="exit 1 if hybrid hit@5 is below this (CI gate)")
 
@@ -53,6 +54,7 @@ def main(argv: list[str] | None = None) -> int:
             with_answers=args.answers,
             min_hit_at_5=args.min_hit_at_5,
             fresh=args.fresh,
+            judge_only=args.judge_only,
         )
 
     from docqa.service import DocQAService

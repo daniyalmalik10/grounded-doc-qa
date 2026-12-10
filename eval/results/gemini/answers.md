@@ -2,7 +2,7 @@
 
 Run 2026-12-10 on 53 questions (45 answerable); embedder `gemini/gemini-embedding-001-768`, reranker `none`, llm `gemini`.
 
-Cases complete: 53/53. Run paused (judging stopped: gemini: HTTP 503); re-run to resume.
+Cases complete: 53/53.
 
 | Metric | Value |
 |---|---|
@@ -10,7 +10,7 @@ Cases complete: 53/53. Run paused (judging stopped: gemini: HTTP 503); re-run to
 | Citation precision | 1.00 |
 | Correct refusals (unanswerable questions) | 1.00 |
 | False refusals (answerable questions) | 0.02 |
-| Faithfulness (LLM judge) | not judged |
+| Faithfulness (LLM judge) | 1.00 (44 judged) |
 | Latency p50 / p95 | 737 ms / 7801 ms |
 | Tokens in / out (whole run) | 37901 / 3223 |
 | Answered by | gemini: 50, refused before generation: 3 |

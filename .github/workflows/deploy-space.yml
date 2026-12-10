@@ -1,0 +1,55 @@
+name: Deploy demo to Hugging Face Spaces
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-space
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      SPACE_NAME: grounded-doc-qa
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create the Space if it does not exist, and configure it
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          set -euo pipefail
+          api=https://huggingface.co/api
+          auth="Authorization: Bearer $HF_TOKEN"
+          user=$(curl -sf -H "$auth" "$api/whoami-v2" | jq -r .name)
+          echo "SPACE_ID=$user/$SPACE_NAME" >> "$GITHUB_ENV"
+          echo "HF_USER=$user" >> "$GITHUB_ENV"
+          code=$(curl -s -o /tmp/create.json -w '%{http_code}' -H "$auth" -H 'Content-Type: application/json' \
+            -d "{\"type\":\"space\",\"name\":\"$SPACE_NAME\",\"sdk\":\"docker\",\"private\":false}" "$api/repos/create")
+          [ "$code" = 200 ] || [ "$code" = 409 ] || { cat /tmp/create.json; exit 1; }
+          post() { curl -sf -H "$auth" -H 'Content-Type: application/json' -d "$2" "$api/spaces/$user/$SPACE_NAME/$1" >/dev/null; }
+          post secrets "$(jq -n --arg v "$GEMINI_API_KEY" '{key:"GEMINI_API_KEY",value:$v}')"
+          post variables '{"key":"DOCQA_EMBEDDER","value":"gemini"}'
+          post variables '{"key":"DOCQA_LLM","value":"auto"}'
+          post variables '{"key":"DOCQA_DATABASE_URL","value":"sqlite:////tmp/docqa.db"}'
+          post variables '{"key":"DOCQA_SEED_DIR","value":"/app/demo"}'
+          post variables '{"key":"DOCQA_MAX_UPLOAD_MB","value":"5"}'
+
+      - name: Push the app to the Space
+        run: |
+          set -euo pipefail
+          mkdir /tmp/space
+          cp -r Dockerfile .dockerignore pyproject.toml uv.lock src demo /tmp/space/
+          cp deploy/space_README.md /tmp/space/README.md
+          cd /tmp/space
+          git init -q -b main
+          git lfs install --local
+          git lfs track "*.pdf" "*.docx" "*.png"
+          git add -A
+          git -c user.name="deploy" -c user.email="deploy@users.noreply.github.com" commit -qm "Deploy ${GITHUB_SHA::7}"
+          git push -f "https://$HF_USER:$HF_TOKEN@huggingface.co/spaces/$SPACE_ID" main
+          echo "Deployed to https://huggingface.co/spaces/$SPACE_ID"

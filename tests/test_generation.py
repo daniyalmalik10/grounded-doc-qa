@@ -94,3 +94,18 @@ def test_extractive_answer_cites_the_best_sentence() -> None:
 
 def test_extractive_refuses_without_overlap() -> None:
     assert not ExtractiveGenerator().generate("capital of Australia", SOURCES).answerable
+
+
+def test_grouped_markers_are_split_and_verified() -> None:
+    # Found by the evaluation: Gemini wrote "[1, 2]", which the verifier used to ignore, so a
+    # correct answer was refused.
+    llm = FakeLLM(
+        reply(
+            "Employees get 28 days and contractors 20 [1, 2].",
+            [(1, "receive 28 days of paid annual leave"), (2, "receive 20 days of leave")],
+        )
+    )
+    draft = LLMGenerator(llm).generate("leave?", SOURCES)
+    assert draft.answerable
+    assert draft.text == "Employees get 28 days and contractors 20 [1][2]."
+    assert [c.marker for c in draft.citations] == [1, 2]
