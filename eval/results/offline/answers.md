@@ -2,6 +2,8 @@
 
 Run 2026-12-10 on 53 questions (45 answerable); embedder `hashing-1024`, reranker `none`, llm `extractive`.
 
+Cases complete: 53/53.
+
 | Metric | Value |
 |---|---|
 | Answer accuracy (answerable questions) | 0.87 |
@@ -9,8 +11,9 @@ Run 2026-12-10 on 53 questions (45 answerable); embedder `hashing-1024`, reranke
 | Correct refusals (unanswerable questions) | 0.62 |
 | False refusals (answerable questions) | 0.07 |
 | Faithfulness (LLM judge) | not judged |
-| Latency p50 / p95 | 1 ms / 1 ms |
+| Latency p50 / p95 | 0 ms / 1 ms |
 | Tokens in / out (whole run) | 0 / 0 |
+| Answered by | extractive: 50, refused before generation: 3 |
 
 | Case | Type | Correct | Answer | Citations |
 |---|---|---|---|---|
@@ -59,7 +62,7 @@ Run 2026-12-10 on 53 questions (45 answerable); embedder `hashing-1024`, reranke
 | tr-06 | factual | ✓ | Meal allowances follow German tax rules: 14 euros for trips of more than eight hours and 28 euros for a full day away. [1] If a meal is provided by a customer o | travel_policy.md, § Per diem |
 | tr-07 | distractor | ✓ | Submit travel expenses in the expense tool within 30 days. [1] Employee Handbook: Expenses and benefits Business expenses are submitted in the expense tool with | travel_policy.md, § After the trip; employee_handbook.pdf, p. 6 |
 | tr-08 | factual | ✗ | I couldn't find this in the uploaded documents. |  |
-| un-01 | unanswerable | ✗ | Employee Handbook: Annual leave Full-time employees receive 28 days of paid annual leave per calendar year. [1] Part-time employees receive a pro-rata share bas | employee_handbook.pdf, p. 3 |
+| un-01 | unanswerable | ✗ | Employee Handbook: Annual leave Full-time employees receive 28 days of paid annual leave per calendar year. [2] Kestrel Freight additionally grants five days of | employee_handbook.pdf, p. 3; employee_handbook.pdf, p. 4 |
 | un-02 | unanswerable | ✗ | The planned opening of a fifth depot in Regensburg has been moved from Q4 2026 to Q2 2027 because the building permit is still pending. [1] Outlook For the full | q3_2026_report.pdf, p. 4 |
 | un-03 | unanswerable | ✗ | Employee Handbook: Welcome to Kestrel Freight Kestrel Freight GmbH is a mid-sized logistics company headquartered in Bamberg, Germany, with depots in Nuremberg, | employee_handbook.pdf, p. 1; travel_policy.md, § Travel policy |
 | un-04 | unanswerable | refused ✓ | I couldn't find this in the uploaded documents. |  |

@@ -140,6 +140,8 @@ Details and limitations: [docs/evaluation.md](docs/evaluation.md).
 - **SQL as source of truth, indexes in memory** ([ADR 0002](docs/adr/0002-in-memory-indexes-over-sqlite.md)).
   No extra services, exact search; the swap to pgvector is contained in one class.
 - **Let the model judge relevance.** A word-overlap refusal gate saved LLM calls but refused misspelled and vague questions, so it now runs only in offline mode; with an LLM, unanswerable questions are refused by the model (8/8 in the evaluation).
+- **Typo-tolerant keyword search.** A query word the index has never seen is matched to the closest
+  indexed word (edit distance 1 to 3 by length), so "excersice" still finds "exercise".
 - **Embedder is recorded per chunk.** Switching embedders without re-indexing fails at start-up
   instead of silently returning nonsense.
 

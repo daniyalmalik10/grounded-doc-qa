@@ -6,7 +6,7 @@ Run 2026-12-10 on 53 questions (45 answerable); embedder `hashing-1024`, reranke
 |---|---|---|---|---|
 | bm25 | 0.89 | 0.98 | 0.98 | 0.93 |
 | vector | 0.91 | 0.96 | 0.98 | 0.94 |
-| hybrid | 0.91 | 0.96 | 0.98 | 0.94 |
+| hybrid | 0.91 | 0.98 | 0.98 | 0.94 |
 
 Hit@5 by question type:
 
