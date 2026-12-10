@@ -1,0 +1,967 @@
+{
+  "summary": {
+    "answer_accuracy": 0.867,
+    "citation_precision": 0.8,
+    "false_refusal_rate": 0.067,
+    "correct_refusal_rate": 0.625,
+    "faithfulness": null,
+    "judged": 0,
+    "p50_latency_ms": 0.6,
+    "p95_latency_ms": 0.7,
+    "tokens_in": 0,
+    "tokens_out": 0
+  },
+  "cases": [
+    {
+      "id": "hb-01",
+      "type": "factual",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 1.0,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "Employee Handbook: Annual leave Full-time employees receive 28 days of paid annual leave per calendar year. [1] Part-time employees receive a pro-rata share based on their contracted working days. [1]",
+      "citations": [
+        "employee_handbook.pdf, p. 3"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.7
+    },
+    {
+      "id": "hb-02",
+      "type": "distractor",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 1.0,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "Contractors engaged for more than six months receive 20 days of leave, as set out in their contractor agreement. [1] Employee Handbook: Annual leave Full-time employees receive 28 days of paid annual leave per calendar year. [1]",
+      "citations": [
+        "employee_handbook.pdf, p. 3"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.5
+    },
+    {
+      "id": "hb-03",
+      "type": "factual",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 1.0,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "Carried-over days must be taken by 31 March, after which they expire without compensation. [1] Up to five unused days may be carried over into the next year. [1]",
+      "citations": [
+        "employee_handbook.pdf, p. 3"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.4
+    },
+    {
+      "id": "hb-04",
+      "type": "factual",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 1.0,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "Up to five unused days may be carried over into the next year. [1] Carried-over days must be taken by 31 March, after which they expire without compensation. [1]",
+      "citations": [
+        "employee_handbook.pdf, p. 3"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.5
+    },
+    {
+      "id": "hb-05",
+      "type": "factual",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 0.5,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "Employee Handbook: Working hours The standard working week is 38.5 hours for full-time employees. [1] Part-time employees receive a pro-rata share based on their contracted working days. [2]",
+      "citations": [
+        "employee_handbook.pdf, p. 2",
+        "employee_handbook.pdf, p. 3"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.6000000000000001
+    },
+    {
+      "id": "hb-06",
+      "type": "factual",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 1.0,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "Core hours are 10:00 to 15:00 from Monday to Thursday and 10:00 to 13:00 on Friday; outside core hours you may plan your time freely. [1] Depot staff on shift rotas follow the shift plan published every second Thursday and are not covered by core hours. [1]",
+      "citations": [
+        "employee_handbook.pdf, p. 2"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.4
+    },
+    {
+      "id": "hb-07",
+      "type": "factual",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 1.0,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "Approved overtime is credited to your flexitime account, which may hold at most 60 hours. [1]",
+      "citations": [
+        "employee_handbook.pdf, p. 2"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.6000000000000001
+    },
+    {
+      "id": "hb-08",
+      "type": "paraphrase",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": false,
+      "citation_precision": 1.0,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "Employee Handbook: Working hours The standard working week is 38.5 hours for full-time employees. [1]",
+      "citations": [
+        "employee_handbook.pdf, p. 2"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.6
+    },
+    {
+      "id": "hb-09",
+      "type": "factual",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 1.0,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "A doctor's certificate is required from the fourth calendar day of illness; it is transmitted electronically by your doctor. [1]",
+      "citations": [
+        "employee_handbook.pdf, p. 4"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.7
+    },
+    {
+      "id": "hb-10",
+      "type": "paraphrase",
+      "answerable_gold": true,
+      "answered": false,
+      "correct": false,
+      "citation_precision": null,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "I couldn't find this in the uploaded documents.",
+      "citations": [],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.7
+    },
+    {
+      "id": "hb-11",
+      "type": "factual",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 1.0,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "Employees who work remotely at least two days per week can claim a one-off home office allowance of 300 euros for a chair or desk. [1] Employee Handbook: Remote work Office-based employees may work remotely for up to three days per week, agreed with their team. [1]",
+      "citations": [
+        "employee_handbook.pdf, p. 5"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.7
+    },
+    {
+      "id": "hb-12",
+      "type": "factual",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 1.0,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "Remote work from another EU country is allowed for up to 20 working days per calendar year and must be registered with HR at least five working days beforehand because of social-security rules. [1] Employee Handbook: Remote work Office-based employees may work remotely for up to three days per week, agreed with their team. [1]",
+      "citations": [
+        "employee_handbook.pdf, p. 5"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.6
+    },
+    {
+      "id": "hb-13",
+      "type": "paraphrase",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 1.0,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "Employees who work remotely at least two days per week can claim a one-off home office allowance of 300 euros for a chair or desk. [1]",
+      "citations": [
+        "employee_handbook.pdf, p. 5"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.5
+    },
+    {
+      "id": "hb-14",
+      "type": "factual",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 0.5,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "Expenses above 250 euros need pre-approval from your line manager. [1] Trips abroad need approval from the department head. [2]",
+      "citations": [
+        "employee_handbook.pdf, p. 6",
+        "travel_policy.md, \u00a7 Booking"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.4
+    },
+    {
+      "id": "hb-15",
+      "type": "factual",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 1.0,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "Kestrel Freight contributes 50 percent of the employee's contribution to the company pension plan, up to a maximum of 100 euros per month. [1]",
+      "citations": [
+        "employee_handbook.pdf, p. 6"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.5
+    },
+    {
+      "id": "hb-16",
+      "type": "paraphrase",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 1.0,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "Every employee receives a Deutschlandticket for local public transport, paid in full by the company. [1] Employees who prefer cycling can lease a bike through our JobRad partner; the company pays the insurance. [1]",
+      "citations": [
+        "employee_handbook.pdf, p. 6"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.5
+    },
+    {
+      "id": "hb-17",
+      "type": "factual",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 1.0,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "If anything in this handbook conflicts with your employment contract, the contract takes precedence. [1]",
+      "citations": [
+        "employee_handbook.pdf, p. 1"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.7
+    },
+    {
+      "id": "hb-18",
+      "type": "factual",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 0.5,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "This policy protects Kestrel Freight's information and systems. It applies to employees, contractors and anyone else with access to company IT, including on personal devices used for work. [1] Employee Handbook: Welcome to Kestrel Freight Kestrel Freight GmbH is a mid-sized logistics company headquartered in Bamberg, Germany, with depots in Nuremberg, Leipzig and Hamburg. [2]",
+      "citations": [
+        "it_security_policy.docx, \u00a7 Purpose and scope",
+        "employee_handbook.pdf, p. 1"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.5
+    },
+    {
+      "id": "q3-01",
+      "type": "factual",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 0.5,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "Revenue by depot Revenue by depot for Q3 2026, in million euros: Depot Revenue (m EUR) Change vs Q3 2025 Bamberg 6.1 +4% Nuremberg 5.2 +2% Leipzig 4.0 +15% Hamburg 3.1 +11% [1] Q3 2026 at a glance Revenue for the third quarter of 2026 was 18.4 million euros, up 7 percent on Q3 2025. [2]",
+      "citations": [
+        "q3_2026_report.pdf, p. 2",
+        "q3_2026_report.pdf, p. 1"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.7
+    },
+    {
+      "id": "q3-02",
+      "type": "factual",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 1.0,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "On-time delivery was 94.6 percent against a target of 95 percent; the miss was driven by the closure of the A73 near Nuremberg in August. [1]",
+      "citations": [
+        "q3_2026_report.pdf, p. 1"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.8
+    },
+    {
+      "id": "q3-03",
+      "type": "table",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 0.5,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "Revenue by depot Revenue by depot for Q3 2026, in million euros: Depot Revenue (m EUR) Change vs Q3 2025 Bamberg 6.1 +4% Nuremberg 5.2 +2% Leipzig 4.0 +15% Hamburg 3.1 +11% [1] Q3 2026 at a glance Revenue for the third quarter of 2026 was 18.4 million euros, up 7 percent on Q3 2025. [2]",
+      "citations": [
+        "q3_2026_report.pdf, p. 2",
+        "q3_2026_report.pdf, p. 1"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.6
+    },
+    {
+      "id": "q3-04",
+      "type": "table",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 0.5,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "Revenue by depot Revenue by depot for Q3 2026, in million euros: Depot Revenue (m EUR) Change vs Q3 2025 Bamberg 6.1 +4% Nuremberg 5.2 +2% Leipzig 4.0 +15% Hamburg 3.1 +11% [1] Q3 2026 at a glance Revenue for the third quarter of 2026 was 18.4 million euros, up 7 percent on Q3 2025. [2]",
+      "citations": [
+        "q3_2026_report.pdf, p. 2",
+        "q3_2026_report.pdf, p. 1"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.7
+    },
+    {
+      "id": "q3-05",
+      "type": "factual",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 1.0,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "Fleet and sustainability The fleet had 112 trucks at the end of the quarter. [1] Eight battery-electric trucks entered service in Leipzig in July, bringing the electric share of the fleet to 14 percent. [1]",
+      "citations": [
+        "q3_2026_report.pdf, p. 3"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.6
+    },
+    {
+      "id": "q3-06",
+      "type": "paraphrase",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 1.0,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "Eight battery-electric trucks entered service in Leipzig in July, bringing the electric share of the fleet to 14 percent. [1]",
+      "citations": [
+        "q3_2026_report.pdf, p. 3"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.6000000000000001
+    },
+    {
+      "id": "q3-07",
+      "type": "factual",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 1.0,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "Diesel consumption per 100 km fell to 27.9 litres from 29.4 litres a year earlier, mainly thanks to the driver eco-training programme introduced in March. [1]",
+      "citations": [
+        "q3_2026_report.pdf, p. 3"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.7
+    },
+    {
+      "id": "q3-08",
+      "type": "factual",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 1.0,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "The planned opening of a fifth depot in Regensburg has been moved from Q4 2026 to Q2 2027 because the building permit is still pending. [1] The main risks for Q4 are fuel prices and a shortage of licensed drivers; 9 driver positions are currently open. [1]",
+      "citations": [
+        "q3_2026_report.pdf, p. 4"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.5
+    },
+    {
+      "id": "q3-09",
+      "type": "factual",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 0.5,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "Outlook For the full year 2026 management expects revenue of 72 to 74 million euros. [1] Revenue by depot Revenue by depot for Q3 2026, in million euros: Depot Revenue (m EUR) Change vs Q3 2025 Bamberg 6.1 +4% Nuremberg 5.2 +2% Leipzig 4.0 +15% Hamburg 3.1 +11% [2]",
+      "citations": [
+        "q3_2026_report.pdf, p. 4",
+        "q3_2026_report.pdf, p. 2"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.7
+    },
+    {
+      "id": "q3-10",
+      "type": "paraphrase",
+      "answerable_gold": true,
+      "answered": false,
+      "correct": false,
+      "citation_precision": null,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "I couldn't find this in the uploaded documents.",
+      "citations": [],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.7
+    },
+    {
+      "id": "sec-01",
+      "type": "factual",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 1.0,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "Use the company password manager, Bitwarden, to generate and store them; never reuse a work password elsewhere. [1] Passwords must be at least 14 characters long. [1]",
+      "citations": [
+        "it_security_policy.docx, \u00a7 Passwords and multi-factor authentication"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.6000000000000001
+    },
+    {
+      "id": "sec-02",
+      "type": "factual",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 1.0,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "Use the company password manager, Bitwarden, to generate and store them; never reuse a work password elsewhere. [1]",
+      "citations": [
+        "it_security_policy.docx, \u00a7 Passwords and multi-factor authentication"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.6
+    },
+    {
+      "id": "sec-03",
+      "type": "paraphrase",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": false,
+      "citation_precision": 0.5,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "Change a password immediately if you suspect it was exposed. [1] Access to systems is granted by role and reviewed every six months: Role | Transport management system | Finance system | Admin rights on laptop Dispatcher | Full | None | No Driver | Mobile app only | None | No Finance | Read only | Full | No IT | Full | Read only | Yes [2]",
+      "citations": [
+        "it_security_policy.docx, \u00a7 Passwords and multi-factor authentication",
+        "it_security_policy.docx, \u00a7 Access levels"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.5
+    },
+    {
+      "id": "sec-04",
+      "type": "factual",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 0.5,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "Lost or stolen devices must be reported to the IT service desk within 2 hours so they can be wiped remotely. [1] Personal data breaches must be assessed by the data protection officer, Dr. Lena Vogt, because the authority must be notified within 72 hours. [2]",
+      "citations": [
+        "it_security_policy.docx, \u00a7 Devices",
+        "it_security_policy.docx, \u00a7 Reporting security incidents"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.6
+    },
+    {
+      "id": "sec-05",
+      "type": "factual",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 1.0,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "Screens lock automatically after 5 minutes of inactivity. [1]",
+      "citations": [
+        "it_security_policy.docx, \u00a7 Devices"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.6000000000000001
+    },
+    {
+      "id": "sec-06",
+      "type": "factual",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 1.0,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "Report any other security incident, such as malware or data sent to the wrong recipient, to security@kestrel-freight.example or by phone on extension 4400, available around the clock. [1] Report suspected phishing with the Report button in Outlook. [1]",
+      "citations": [
+        "it_security_policy.docx, \u00a7 Reporting security incidents"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.6000000000000001
+    },
+    {
+      "id": "sec-07",
+      "type": "factual",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 1.0,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "Personal data breaches must be assessed by the data protection officer, Dr. Lena Vogt, because the authority must be notified within 72 hours. [1] Report any other security incident, such as malware or data sent to the wrong recipient, to security@kestrel-freight.example or by phone on extension 4400, available around the clock. [1]",
+      "citations": [
+        "it_security_policy.docx, \u00a7 Reporting security incidents"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.6
+    },
+    {
+      "id": "sec-08",
+      "type": "table",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 0.5,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "Access to systems is granted by role and reviewed every six months: Role | Transport management system | Finance system | Admin rights on laptop Dispatcher | Full | None | No Driver | Mobile app only | None | No Finance | Read only | Full | No IT | Full | Read only | Yes [1] This policy protects Kestrel Freight's information and systems. It applies to employees, contractors and anyone else with access to company IT, including on personal devices used for work. [2]",
+      "citations": [
+        "it_security_policy.docx, \u00a7 Access levels",
+        "it_security_policy.docx, \u00a7 Purpose and scope"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.5
+    },
+    {
+      "id": "sec-09",
+      "type": "table",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 1.0,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "Access to systems is granted by role and reviewed every six months: Role | Transport management system | Finance system | Admin rights on laptop Dispatcher | Full | None | No Driver | Mobile app only | None | No Finance | Read only | Full | No IT | Full | Read only | Yes [1]",
+      "citations": [
+        "it_security_policy.docx, \u00a7 Access levels"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.6
+    },
+    {
+      "id": "tr-01",
+      "type": "factual",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 1.0,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "Train travel is booked in second class; first class is allowed when the journey takes longer than four hours. [1]",
+      "citations": [
+        "travel_policy.md, \u00a7 Transport"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.4
+    },
+    {
+      "id": "tr-02",
+      "type": "distractor",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 1.0,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "The nightly hotel limit is 130 euros in Germany and 160 euros in Hamburg, Munich and Frankfurt because of local prices. [1]",
+      "citations": [
+        "travel_policy.md, \u00a7 Hotels"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.4
+    },
+    {
+      "id": "tr-03",
+      "type": "factual",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 1.0,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "The nightly hotel limit is 130 euros in Germany and 160 euros in Hamburg, Munich and Frankfurt because of local prices. [1] Abroad, the limit is 180 euros. [1]",
+      "citations": [
+        "travel_policy.md, \u00a7 Hotels"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.4
+    },
+    {
+      "id": "tr-04",
+      "type": "factual",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 1.0,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "Private car use is reimbursed at 0.30 euros per kilometre. [1]",
+      "citations": [
+        "travel_policy.md, \u00a7 Transport"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.6000000000000001
+    },
+    {
+      "id": "tr-05",
+      "type": "paraphrase",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": false,
+      "citation_precision": 0.0,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "Revenue by depot Revenue by depot for Q3 2026, in million euros: Depot Revenue (m EUR) Change vs Q3 2025 Bamberg 6.1 +4% Nuremberg 5.2 +2% Leipzig 4.0 +15% Hamburg 3.1 +11% [1] Employee Handbook: Welcome to Kestrel Freight Kestrel Freight GmbH is a mid-sized logistics company headquartered in Bamberg, Germany, with depots in Nuremberg, Leipzig and Hamburg. [2]",
+      "citations": [
+        "q3_2026_report.pdf, p. 2",
+        "employee_handbook.pdf, p. 1"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.6000000000000001
+    },
+    {
+      "id": "tr-06",
+      "type": "factual",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 1.0,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "Meal allowances follow German tax rules: 14 euros for trips of more than eight hours and 28 euros for a full day away. [1] If a meal is provided by a customer or hotel, the allowance is reduced. [1]",
+      "citations": [
+        "travel_policy.md, \u00a7 Per diem"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.6
+    },
+    {
+      "id": "tr-07",
+      "type": "distractor",
+      "answerable_gold": true,
+      "answered": true,
+      "correct": true,
+      "citation_precision": 1.0,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "Submit travel expenses in the expense tool within 30 days. [1] Employee Handbook: Expenses and benefits Business expenses are submitted in the expense tool within 30 days, with a photo of the receipt. [2]",
+      "citations": [
+        "travel_policy.md, \u00a7 After the trip",
+        "employee_handbook.pdf, p. 6"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.6
+    },
+    {
+      "id": "tr-08",
+      "type": "factual",
+      "answerable_gold": true,
+      "answered": false,
+      "correct": false,
+      "citation_precision": null,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "I couldn't find this in the uploaded documents.",
+      "citations": [],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.6
+    },
+    {
+      "id": "un-01",
+      "type": "unanswerable",
+      "answerable_gold": false,
+      "answered": true,
+      "correct": false,
+      "citation_precision": 0.0,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "Employee Handbook: Annual leave Full-time employees receive 28 days of paid annual leave per calendar year. [1] Part-time employees receive a pro-rata share based on their contracted working days. [1]",
+      "citations": [
+        "employee_handbook.pdf, p. 3"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.8
+    },
+    {
+      "id": "un-02",
+      "type": "unanswerable",
+      "answerable_gold": false,
+      "answered": true,
+      "correct": false,
+      "citation_precision": 0.0,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "The planned opening of a fifth depot in Regensburg has been moved from Q4 2026 to Q2 2027 because the building permit is still pending. [1] Outlook For the full year 2026 management expects revenue of 72 to 74 million euros. [1]",
+      "citations": [
+        "q3_2026_report.pdf, p. 4"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.8
+    },
+    {
+      "id": "un-03",
+      "type": "unanswerable",
+      "answerable_gold": false,
+      "answered": true,
+      "correct": false,
+      "citation_precision": 0.0,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "Employee Handbook: Welcome to Kestrel Freight Kestrel Freight GmbH is a mid-sized logistics company headquartered in Bamberg, Germany, with depots in Nuremberg, Leipzig and Hamburg. [1] Applies to all business travel by employees of Kestrel Freight GmbH. [2]",
+      "citations": [
+        "employee_handbook.pdf, p. 1",
+        "travel_policy.md, \u00a7 Travel policy"
+      ],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.7
+    },
+    {
+      "id": "un-04",
+      "type": "unanswerable",
+      "answerable_gold": false,
+      "answered": false,
+      "correct": false,
+      "citation_precision": null,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "I couldn't find this in the uploaded documents.",
+      "citations": [],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.5
+    },
+    {
+      "id": "un-05",
+      "type": "unanswerable",
+      "answerable_gold": false,
+      "answered": false,
+      "correct": false,
+      "citation_precision": null,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "I couldn't find this in the uploaded documents.",
+      "citations": [],
+      "provider": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.2
+    },
+    {
+      "id": "un-06",
+      "type": "unanswerable",
+      "answerable_gold": false,
+      "answered": false,
+      "correct": false,
+      "citation_precision": null,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "I couldn't find this in the uploaded documents.",
+      "citations": [],
+      "provider": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.2
+    },
+    {
+      "id": "un-07",
+      "type": "unanswerable",
+      "answerable_gold": false,
+      "answered": false,
+      "correct": false,
+      "citation_precision": null,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "I couldn't find this in the uploaded documents.",
+      "citations": [],
+      "provider": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.2
+    },
+    {
+      "id": "un-08",
+      "type": "unanswerable",
+      "answerable_gold": false,
+      "answered": false,
+      "correct": false,
+      "citation_precision": null,
+      "faithful": null,
+      "unsupported": [],
+      "answer": "I couldn't find this in the uploaded documents.",
+      "citations": [],
+      "provider": "extractive",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_ms": 0.7
+    }
+  ]
+}
