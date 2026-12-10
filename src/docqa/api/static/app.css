@@ -1,0 +1,30 @@
+:root { color-scheme: light dark; --bg:#f7f7f8; --card:#fff; --text:#1d1d1f; --muted:#6b6b72; --line:#e3e3e8; --accent:#2f5bd3; --hl:#fff3c4; }
+@media (prefers-color-scheme: dark) { :root { --bg:#141416; --card:#1e1e22; --text:#ececf0; --muted:#9a9aa3; --line:#2e2e35; --accent:#7d9cff; --hl:#4a4020; } }
+* { box-sizing: border-box; }
+body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+header { max-width:1100px; margin:0 auto; padding:24px 16px 0; }
+h1 { margin:0 0 4px; font-size:1.6rem; } h2 { margin-top:0; font-size:1.1rem; }
+.muted { color:var(--muted); font-size:.9rem; }
+main { max-width:1100px; margin:0 auto; padding:16px; display:grid; gap:16px; grid-template-columns: minmax(260px, 1fr) 2fr; }
+@media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+.panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+.drop { display:block; border:2px dashed var(--line); border-radius:10px; padding:20px; text-align:center; cursor:pointer; color:var(--muted); }
+.drop.over { border-color:var(--accent); color:var(--accent); }
+.drop input { display:block; margin:8px auto 0; }
+.doc-list { list-style:none; padding:0; margin:0; }
+.doc-list li { display:flex; justify-content:space-between; gap:8px; padding:8px 0; border-bottom:1px solid var(--line); }
+.doc-list small { color:var(--muted); display:block; }
+button { font:inherit; border:0; border-radius:8px; padding:8px 16px; background:var(--accent); color:#fff; cursor:pointer; }
+button:disabled { opacity:.6; cursor:wait; }
+button.link { background:none; color:var(--muted); padding:0 4px; }
+textarea { width:100%; font:inherit; padding:10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--text); resize:vertical; margin-bottom:8px; }
+.answer { margin-top:16px; font-size:1.05rem; }
+.answer.refused { color:var(--muted); }
+sup.cite a { text-decoration:none; color:var(--accent); font-weight:600; }
+.citations { list-style:none; padding:0; margin:16px 0 0; display:grid; gap:8px; }
+.citations li { border:1px solid var(--line); border-radius:8px; padding:8px 12px; }
+.citations li.hl { background:var(--hl); }
+.citations blockquote { margin:4px 0 0; color:var(--muted); font-style:italic; }
+details { margin-top:16px; } details pre { white-space:pre-wrap; font-size:.85rem; background:var(--bg); padding:8px; border-radius:6px; }
+.meta { margin-top:12px; font-size:.8rem; color:var(--muted); }
+.error { color:#c0392b; }
