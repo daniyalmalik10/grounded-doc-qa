@@ -17,6 +17,7 @@ import httpx
 import numpy as np
 
 from docqa.config import Settings
+from docqa.gemini_http import post_with_retry
 from docqa.retrieval.text import tokenize
 from docqa.retrieval.vector import Vector, normalise
 
@@ -81,7 +82,7 @@ class GeminiEmbedder:
                     for text in texts[start : start + self.BATCH]
                 ]
             }
-            response = self._client.post(f"{self.BASE}/models/{self._model}:batchEmbedContents", json=body)
+            response = post_with_retry(self._client, f"{self.BASE}/models/{self._model}:batchEmbedContents", body)
             if response.status_code != 200:
                 raise EmbeddingError(f"Gemini embeddings failed: HTTP {response.status_code} {response.text[:300]}")
             vectors.extend(item["values"] for item in response.json()["embeddings"])

@@ -55,3 +55,25 @@ def test_chain_falls_through_only_on_unavailable() -> None:
 
     with pytest.raises(LLMUnavailable, match="all providers"):
         ChainClient([FakeLLM(LLMUnavailable("a")), FakeLLM(LLMUnavailable("b"))]).complete("s", "p")
+
+
+def test_gemini_waits_as_asked_on_rate_limit_then_succeeds() -> None:
+    from docqa.gemini_http import post_with_retry
+
+    replies = [
+        httpx.Response(429, json={"error": {"details": [{"retryDelay": "3s"}]}}),
+        httpx.Response(200, json={"ok": True}),
+    ]
+    slept: list[float] = []
+    http = client(httpx.MockTransport(lambda _: replies.pop(0)))
+    response = post_with_retry(http, "https://x/y", {}, sleep=slept.append)
+    assert response.status_code == 200
+    assert slept == [4]
+
+
+def test_gemini_does_not_wait_for_a_daily_quota() -> None:
+    from docqa.gemini_http import post_with_retry
+
+    long_wait = httpx.Response(429, json={"error": {"details": [{"retryDelay": "3600s"}]}})
+    http = client(httpx.MockTransport(lambda _: long_wait))
+    assert post_with_retry(http, "https://x/y", {}, sleep=lambda _: None).status_code == 429

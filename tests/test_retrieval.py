@@ -1,11 +1,11 @@
 import numpy as np
 
-from docqa.embeddings import HashingEmbedder
+from docqa.embeddings import HashingEmbedder, Purpose
 from docqa.retrieval.bm25 import BM25Index
 from docqa.retrieval.fusion import reciprocal_rank_fusion
 from docqa.retrieval.hybrid import HybridRetriever
 from docqa.retrieval.text import tokenize
-from docqa.retrieval.vector import VectorIndex
+from docqa.retrieval.vector import Vector, VectorIndex
 from tests.conftest import chunk
 
 DOCS = {
@@ -72,3 +72,21 @@ def test_hashing_embedder_is_deterministic_and_normalised() -> None:
     a, b = e.embed(["annual leave"], "query"), e.embed(["annual leave"], "query")
     assert np.allclose(a, b)
     assert np.isclose(np.linalg.norm(a[0]), 1.0)
+
+
+def test_query_embeddings_are_cached() -> None:
+    class Counting(HashingEmbedder):
+        calls = 0
+
+        def embed(self, texts: list[str], purpose: Purpose = "document") -> Vector:
+            if purpose == "query":
+                Counting.calls += 1
+            return super().embed(texts, purpose)
+
+    embedder = Counting(dim=64)
+    retriever = HybridRetriever(embedder)
+    c = chunk("annual leave")
+    retriever.add([c], embedder.embed([c.text], "document"))
+    retriever.search("leave", 1)
+    retriever.search("leave", 1, mode="vector")
+    assert Counting.calls == 1

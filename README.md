@@ -85,27 +85,29 @@ uv run docqa ask "What is the hotel limit in Munich?"
 
 ## Evaluation
 
-Offline baseline (hashing embedder, extractive answerer; what CI runs):
+Retrieval on the 45 answerable questions ([full report](eval/results/gemini-embeddings/retrieval.md)):
 
 | Retriever | Hit@1 | Hit@3 | Hit@5 | MRR@10 |
 |---|---|---|---|---|
 | BM25 | 0.89 | 0.98 | 0.98 | 0.93 |
-| Vector (hashing) | 0.91 | 0.96 | 0.98 | 0.94 |
-| Hybrid (RRF) | 0.91 | 0.96 | 0.98 | 0.94 |
+| Vector, `gemini-embedding-001` | **0.96** | 1.00 | 1.00 | **0.98** |
+| Hybrid (BM25 + Gemini vectors, RRF) | 0.93 | 0.98 | 1.00 | 0.96 |
+| Vector, offline hashing baseline (CI) | 0.91 | 0.96 | 0.98 | 0.94 |
 
-| Answers (offline extractive) | |
-|---|---|
-| Answer accuracy | 0.87 |
-| Citation precision | 0.80 |
-| Correct refusals | 0.62 |
-| False refusals | 0.07 |
+What this shows:
+- Semantic embeddings fix the paraphrase questions BM25 misses (paraphrase Hit@5: 0.88 → 1.00).
+- On this small, clean corpus, fusing in BM25 slightly *lowers* Hit@1 compared with vectors alone:
+  BM25's wrong first hits pull some answers from rank 1 to rank 2. Hybrid is kept as the default
+  because keyword matching protects exact identifiers (codes, names, numbers) that embeddings blur,
+  which this corpus barely tests. A larger corpus with such queries is on the roadmap, and the
+  ablation makes the trade-off visible rather than assumed.
 
-With real models (Gemini embeddings + Gemini answers + LLM-judged faithfulness): *pending, run
-`uv run docqa eval --answers` with a key; results go to [`eval/results/`](eval/results)*.
+Answers, offline extractive mode ([report](eval/results/offline/answers.md)): accuracy 0.87,
+citation precision 0.80, correct refusals 0.62, false refusals 0.07. Answer quality with Gemini
+generation and LLM-judged faithfulness: *pending*. The free tier allows 20 generation requests per
+model per day, and a full run needs about 100.
 
-The hashing embedder is a lexical baseline, so vector search adds little over BM25 here and the
-paraphrase questions are where it misses. A semantic embedder is expected to close that gap; the
-ablation table will show whether it does. Details and limitations: [docs/evaluation.md](docs/evaluation.md).
+Details and limitations: [docs/evaluation.md](docs/evaluation.md).
 
 ## Decisions and trade-offs
 
@@ -125,7 +127,7 @@ ablation table will show whether it does. Details and limitations: [docs/evaluat
 
 ```bash
 uv sync                       # add --extra rerank for the cross-encoder, --extra anthropic for Claude
-uv run pytest --cov           # 61 tests, ~95% coverage, no network
+uv run pytest --cov           # 64 tests, ~95% coverage, no network
 uv run ruff check . && uv run ruff format --check . && uv run mypy
 uv run python scripts/make_corpus.py   # regenerate the evaluation corpus (deterministic)
 ```
