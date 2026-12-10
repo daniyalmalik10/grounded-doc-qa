@@ -1,0 +1,24 @@
+# docker compose up                      -> app with whatever .env configures (Gemini key, etc.)
+# docker compose --profile local up      -> also start Ollama for a fully local, free setup
+services:
+  app:
+    build: .
+    ports: ["8000:8000"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DOCQA_OLLAMA_URL: http://ollama:11434
+    volumes:
+      - docqa-data:/data
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["local"]
+    volumes:
+      - ollama-models:/root/.ollama
+    # first run: docker compose exec ollama ollama pull qwen2.5:7b && ollama pull nomic-embed-text
+
+volumes:
+  docqa-data:
+  ollama-models:
