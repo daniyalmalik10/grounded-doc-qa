@@ -14,8 +14,9 @@ not contain the claim, or the "quote" is paraphrased or invented.
   punctuation and spacing. A citation whose quote is not found is dropped, and so is its marker.
 - If no citation survives, the answer is replaced by a refusal. An unsupported answer is worse
   than no answer.
-- Before calling the model at all, a cheap lexical gate refuses questions whose content words do
-  not appear in the retrieved chunks.
+- In offline mode (no LLM), a lexical gate refuses questions whose content words do not appear in
+  the retrieved chunks. With an LLM the gate is off: it wrongly refused misspelled and vague
+  questions ("What is the Excersice for?"), and the model already refuses unanswerable ones.
 - Source text is wrapped in `<source>` tags and the prompt says it is data, not instructions
   (prompt-injection hygiene; the golden set has an injection case).
 
