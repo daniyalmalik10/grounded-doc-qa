@@ -2,7 +2,14 @@ import json
 
 import pytest
 
-from docqa.generation import NOT_FOUND, ExtractiveGenerator, LLMGenerator, build_prompt, quote_supported
+from docqa.generation import (
+    NOT_FOUND,
+    ExtractiveGenerator,
+    LLMGenerator,
+    build_prompt,
+    quote_supported,
+    supporting_span,
+)
 from docqa.llm.base import LLMError, LLMUnavailable
 from tests.conftest import FakeLLM, scored
 
@@ -109,3 +116,21 @@ def test_grouped_markers_are_split_and_verified() -> None:
     assert draft.answerable
     assert draft.text == "Employees get 28 days and contractors 20 [1][2]."
     assert [c.marker for c in draft.citations] == [1, 2]
+
+
+def test_loose_quote_is_replaced_by_the_matching_source_text() -> None:
+    text = SOURCES[0].chunk.text
+    assert supporting_span("full-time staff receive 28 days of paid annual leave", text) == (
+        "Full-time employees receive 28 days of paid annual leave"
+    )
+    llm = FakeLLM(reply("Employees get 28 days [1].", [(1, "full-time staff receive 28 days of paid annual leave")]))
+    draft = LLMGenerator(llm).generate("leave?", SOURCES)
+    assert draft.answerable
+    assert draft.citations[0].quote == "Full-time employees receive 28 days of paid annual leave"
+
+
+def test_loose_quote_must_keep_every_number() -> None:
+    text = SOURCES[0].chunk.text
+    assert supporting_span("employees receive 30 days of paid annual leave", text) is None
+    assert supporting_span("yearly leave", text) is None  # too short to match loosely
+    assert supporting_span("the office closes early on fridays in summer", text) is None

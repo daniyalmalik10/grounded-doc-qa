@@ -142,6 +142,9 @@ Details and limitations: [docs/evaluation.md](docs/evaluation.md).
 - **Let the model judge relevance.** A word-overlap refusal gate saved LLM calls but refused misspelled and vague questions, so it now runs only in offline mode; with an LLM, unanswerable questions are refused by the model (8/8 in the evaluation).
 - **Typo-tolerant keyword search.** A query word the index has never seen is matched to the closest
   indexed word (edit distance 1 to 3 by length), so "excersice" still finds "exercise".
+- **Loose quotes are snapped to the source.** Small local models paraphrase their quotes. A quote that
+  shares 80% of its words and every number with a passage is replaced by that passage's exact text;
+  anything looser is dropped, so a quote shown to the user is always real document text.
 - **Embedder is recorded per chunk.** Switching embedders without re-indexing fails at start-up
   instead of silently returning nonsense.
 
