@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen --extra anthropic
+      - name: Lint
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: Type check
+        run: uv run mypy
+      - name: Tests
+        run: uv run pytest --cov --cov-report=term-missing --cov-fail-under=85
+      - name: Evaluation gate (offline)
+        # Hashing embedder + extractive answers: no key, deterministic. Fails if retrieval regresses.
+        run: uv run docqa eval --answers --min-hit-at-5 0.9 --out eval/results/ci
+        env:
+          DOCQA_LLM: extractive
+          DOCQA_EMBEDDER: hashing
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: eval/results/ci
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t docqa .
+      - name: Smoke test the container
+        run: |
+          docker run -d --name docqa -p 8000:8000 -e DOCQA_LLM=extractive docqa
+          for i in $(seq 1 30); do curl -sf localhost:8000/api/health && break; sleep 1; done
+          curl -sf -F file=@eval/corpus/travel_policy.md localhost:8000/api/documents
+          curl -sf -H 'Content-Type: application/json' \
+            -d '{"question": "What is the hotel limit in Munich?"}' localhost:8000/api/ask | tee answer.json
+          grep -q '"answerable":true' answer.json
+      - if: failure()
+        run: docker logs docqa
